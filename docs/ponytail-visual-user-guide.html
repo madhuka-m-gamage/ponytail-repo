@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Ponytail Visual User Guide — Antigravity Edition</title>
+  <script>
+    (function () {
+      var q = new URLSearchParams(window.location.search).get('theme');
+      var t = (q === 'dark' || q === 'light') ? q : null;
+      if (!t) { try { t = localStorage.getItem('ponytail-guide-theme'); } catch (e) {} }
+      if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) { t = 'dark'; }
+      if (t === 'dark' || t === 'light') { document.documentElement.dataset.theme = t; }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --blue: #38bdf8;
+      --blue-soft: #0c4a6e;
+      --green: #4ade80;
+      --green-soft: #14532d;
+      --red: #f87171;
+      --red-soft: #450a0a;
+      --amber: #fbbf24;
+      --amber-soft: #451a03;
+      --purple: #a78bfa;
+      --purple-soft: #2e1065;
+      --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body, .sidebar, .section, .kpi-card, .cmd-card, .svg-box, .sim-output, .mobile-topbar {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Accessibility: Skip Link & Focus */
+    .skip-link {
+      position: fixed;
+      top: -48px;
+      left: 16px;
+      z-index: 2000;
+      background: var(--blue);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      transition: top 0.15s ease;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Reading Progress Bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #4ade80);
+      z-index: 1500;
+      transition: width 0.08s linear;
+    }
+
+    /* Mobile Top Bar (hidden on desktop) */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .mobile-brand strong {
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Main Grid Layout */
+    .layout {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      gap: 28px;
+      padding: 28px 22px 80px;
+    }
+
+    /* Sticky Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 22px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13.5px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .sidebar-brand strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .sidebar-brand span {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .theme-btn, .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sidebar-brand .theme-btn {
+      margin-left: auto;
+    }
+
+    .theme-btn:hover, .menu-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .toc {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid transparent;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc a:hover {
+      background: var(--surface-alt);
+      color: var(--blue);
+    }
+
+    .toc a.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+      border-left-color: var(--blue);
+    }
+
+    [data-theme="dark"] .toc a.active {
+      color: #7dd3fc;
+    }
+
+    .sidebar-note {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      color: #0369a1;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    [data-theme="dark"] .sidebar-note {
+      color: #bae6fd;
+    }
+
+    /* Main Column */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.24), transparent 42%),
+        radial-gradient(circle at 12% 90%, rgba(124, 58, 237, 0.20), transparent 46%),
+        linear-gradient(135deg, #0b1120 0%, #172554 55%, #0f172a 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      padding: clamp(22px, 3.5vw, 36px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.2;
+      letter-spacing: -0.028em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: clamp(14px, 1.5vw, 15.5px);
+      line-height: 1.65;
+      max-width: 72ch;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 2.8vw, 30px);
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 72px;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: clamp(18px, 2.2vw, 22px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section h3 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .lead {
+      color: var(--muted);
+      margin: 0 0 16px;
+      max-width: 74ch;
+    }
+
+    /* Grids & Cards */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kpi-card:hover, .cmd-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.10);
+    }
+
+    .kpi-card .num {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--blue);
+      line-height: 1.15;
+    }
+
+    .kpi-card .num.green { color: var(--green); }
+    .kpi-card .num.purple { color: var(--purple); }
+    .kpi-card .label {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .kpi-card .desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Media / GIF Containers */
+    .gif-frame {
+      margin: 14px 0;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gif-frame img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .gif-caption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Interactive 6-Rung Stepper */
+    .rung-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 10px;
+    }
+
+    .rung-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rung-btn strong {
+      display: block;
+      font-size: 12px;
+      color: var(--blue);
+    }
+
+    .rung-btn span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .rung-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.14);
+    }
+
+    .rung-detail {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      font-size: 13.5px;
+    }
+
+    /* SVG Diagram Wrapper */
+    .svg-box {
+      margin: 14px 0;
+      padding: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .svg-box svg {
+      display: block;
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+    }
+
+    .chart-svg {
+      min-width: 360px !important;
+    }
+
+    /* Safety Callout */
+    .safety-box {
+      margin-top: 16px;
+      background: var(--green-soft);
+      border: 1px solid #86efac;
+      border-left: 5px solid var(--green);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .safety-box strong {
+      color: #14532d;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    [data-theme="dark"] .safety-box { border-color: #166534; }
+    [data-theme="dark"] .safety-box strong { color: #86efac; }
+
+    .safety-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      background: #ffffff;
+      border: 1px solid #86efac;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    [data-theme="dark"] .pill {
+      background: #0f172a;
+      border-color: #166534;
+      color: #86efac;
+    }
+
+    /* Side-by-side Before / After Cases */
+    .case-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .case-header {
+      background: var(--surface-alt);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .case-header strong {
+      font-size: 14.5px;
+    }
+
+    .delta-badge {
+      background: var(--green-soft);
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .delta-badge {
+      color: #86efac;
+      border-color: #166534;
+    }
+
+    .case-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .case-col {
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .case-col.bad {
+      background: #fffafa;
+      border-right: 1px solid var(--border);
+    }
+
+    .case-col.good {
+      background: #f7fef9;
+    }
+
+    [data-theme="dark"] .case-col.bad { background: #1c1014; }
+    [data-theme="dark"] .case-col.good { background: #0d1f16; }
+
+    .col-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col-label.red { color: var(--red); }
+    .col-label.green { color: var(--green); }
+
+    pre {
+      margin: 8px 0 0;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Interactive Mode Simulator */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .sim-output {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      font-size: 13.5px;
+    }
+
+    /* Command Cards */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .cmd-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .cmd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cmd-name {
+      font-family: 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--blue);
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .copy-btn.copied {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .cmd-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .cmd-when {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    /* Warning Callout */
+    .warn-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-left: 5px solid var(--amber);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13.5px;
+      color: #78350f;
+      margin-top: 14px;
+    }
+
+    [data-theme="dark"] .warn-box {
+      border-color: #92400e;
+      color: #fde68a;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 2000;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Dark Mode SVG Color Mapping */
+    [data-theme="dark"] svg rect[fill="#ffffff"],
+    [data-theme="dark"] svg rect[fill="#f1f5f9"] { fill: #1e293b; }
+    [data-theme="dark"] svg rect[fill="#e0f2fe"] { fill: #0c4a6e; }
+    [data-theme="dark"] svg rect[fill="#dcfce7"] { fill: #14532d; }
+    [data-theme="dark"] svg rect[fill="#fef3c7"] { fill: #451a03; }
+    [data-theme="dark"] svg rect[fill="#ede9fe"] { fill: #2e1065; }
+    [data-theme="dark"] svg rect[fill="#cbd5e1"] { fill: #475569; }
+    [data-theme="dark"] svg text[fill="#0f172a"],
+    [data-theme="dark"] svg text[fill="#1e293b"],
+    [data-theme="dark"] svg text[fill="#334155"] { fill: #f1f5f9; }
+    [data-theme="dark"] svg text[fill="#475569"] { fill: #cbd5e1; }
+    [data-theme="dark"] svg text[fill="#0284c7"],
+    [data-theme="dark"] svg text[fill="#0369a1"],
+    [data-theme="dark"] svg text[fill="#0c4a6e"] { fill: #38bdf8; }
+    [data-theme="dark"] svg text[fill="#166534"],
+    [data-theme="dark"] svg text[fill="#14532d"],
+    [data-theme="dark"] svg text[fill="#16a34a"] { fill: #4ade80; }
+    [data-theme="dark"] svg text[fill="#92400e"],
+    [data-theme="dark"] svg text[fill="#78350f"],
+    [data-theme="dark"] svg text[fill="#d97706"] { fill: #fbbf24; }
+    [data-theme="dark"] svg text[fill="#6d28d9"],
+    [data-theme="dark"] svg text[fill="#4c1d95"],
+    [data-theme="dark"] svg text[fill="#7c3aed"] { fill: #c4b5fd; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 920px) {
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 14px 12px 64px;
+      }
+
+      .sidebar {
+        position: static;
+        display: none;
+        padding: 14px;
+      }
+
+      .sidebar.open {
+        display: block;
+      }
+
+      .sidebar-brand {
+        display: none;
+      }
+
+      .theme-btn, .menu-btn, .mode-btn, .copy-btn, .toc a {
+        min-height: 44px;
+      }
+
+      .toc a {
+        display: flex;
+        align-items: center;
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .rung-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-2, .case-cols, .cmd-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .case-col.bad {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .gif-frame {
+        padding: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <div id="progressBar" class="progress-bar" aria-hidden="true"></div>
+
+  <!-- Sticky Mobile Top Bar -->
+  <div class="mobile-topbar">
+    <div class="mobile-brand">
+      <div class="brand-badge" style="width:30px;height:30px;font-size:12px;">PT</div>
+      <strong>Ponytail v5.4.0 Guide</strong>
+    </div>
+    <div class="mobile-actions">
+      <button id="mobileThemeToggle" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle color theme" aria-pressed="false">Dark</button>
+      <button id="menuToggle" class="menu-btn" onclick="toggleMobileNav()" aria-expanded="false" aria-controls="sidebarNav">Menu</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Sticky Sidebar TOC -->
+    <nav id="sidebarNav" class="sidebar" aria-label="Table of contents">
+      <div class="sidebar-brand">
+        <div class="brand-badge">PT</div>
+        <div>
+          <strong>Ponytail v5.4.0</strong>
+          <span>Antigravity Visual Guide</span>
+        </div>
+        <button id="themeToggle" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle color theme" aria-pressed="false">Dark</button>
+      </div>
+      <ul class="toc">
+        <li><a href="#overview" onclick="closeMobileNav()">1. Ponytail in 30 Seconds</a></li>
+        <li><a href="#how-it-thinks" onclick="closeMobileNav()">2. How Ponytail Thinks</a></li>
+        <li><a href="#decision-tree" onclick="closeMobileNav()">3. Should I Use It Here?</a></li>
+        <li><a href="#benchmarks" onclick="closeMobileNav()">4. Honest Benchmark Graphs</a></li>
+        <li><a href="#real-cases" onclick="closeMobileNav()">5. 3 Real-Case Examples</a></li>
+        <li><a href="#commands" onclick="closeMobileNav()">6. Modes &amp; 7 Commands</a></li>
+        <li><a href="#pitfalls" onclick="closeMobileNav()">7. Pitfalls &amp; Best Practices</a></li>
+      </ul>
+      <div class="sidebar-note">
+        <strong>Antigravity Tip:</strong><br>
+        Ponytail is installed globally as <strong>on-demand skills</strong>. Type <code>/ponytail</code> only on coding tasks so your docs &amp; reports stay unaffected.
+      </div>
+    </nav>
+
+    <!-- Main Guide -->
+    <main id="main-content" class="main">
+      <!-- Hero -->
+      <header class="hero">
+        <span class="hero-tag">Visual User Guide &amp; Field Manual</span>
+        <h1>Ponytail: Think Like a Lazy Senior Developer</h1>
+        <p>
+          AI coding assistants love to over-build—adding extra wrapper classes, new npm/pip libraries, and hundreds of lines you didn't ask for.
+          <strong>Ponytail</strong> teaches your agent a simple rule: <em>"The best code is the code you never wrote."</em>
+        </p>
+      </header>
+
+      <!-- Section 1: 30-Second Overview -->
+      <section id="overview" class="section" aria-labelledby="h-overview">
+        <div class="section-kicker">Section 1 &bull; Quick Overview</div>
+        <h2 id="h-overview">Ponytail in 30 Seconds</h2>
+        <p class="lead">
+          Imagine showing a 50-line helper function to a seasoned senior developer. They look at it, delete 49 lines, and replace it with a 1-line built-in that already exists. Ponytail brings that exact discipline to Antigravity.
+        </p>
+
+        <div class="grid-4">
+          <div class="kpi-card">
+            <div class="num green">Less Bloat</div>
+            <div class="label">Reuses First</div>
+            <div class="desc">Checks your repo, standard library, and browser before writing new code.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="num">0 Extra Deps</div>
+            <div class="label">Fewer Packages</div>
+            <div class="desc">Stops AI from installing heavy libraries for a 5-line task.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="num purple">98% Tested</div>
+            <div class="label">Safety Intact</div>
+            <div class="desc">Never cuts security, validation, or tests for risky logic.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="num green">On-Demand</div>
+            <div class="label">Clean Separation</div>
+            <div class="desc">Lives as slash commands in Antigravity—never leaks into non-coding work.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: How Ponytail Thinks -->
+      <section id="how-it-thinks" class="section" aria-labelledby="h-ladder">
+        <div class="section-kicker">Section 2 &bull; Core Mental Model</div>
+        <h2 id="h-ladder">How Ponytail Thinks: The 6-Rung Ladder</h2>
+        <p class="lead">
+          Before writing any code, Ponytail reads the callers and files involved, then walks down this 6-step ladder and <strong>stops at the very first rung that works</strong>. Click any rung below to explore it interactively.
+        </p>
+
+        <!-- Animated GIF 1 -->
+        <div class="gif-frame">
+          <img src="assets/guide/ladder-walkthrough.gif" alt="Animated walkthrough of Ponytail climbing the 6-rung Ladder of Laziness and stopping at Rung 3">
+          <div class="gif-caption">Animation: Watching Ponytail evaluate "Add a delete confirmation modal" and stop at Rung 3 (native HTML &lt;dialog&gt;).</div>
+        </div>
+
+        <!-- Interactive 6-Rung Explorer -->
+        <div class="rung-bar" role="group" aria-label="Interactive 6-rung ladder explorer">
+          <button class="rung-btn" id="rung-1" onclick="selectRung(1)" aria-pressed="false"><strong>1. YAGNI</strong><span>Need it?</span></button>
+          <button class="rung-btn" id="rung-2" onclick="selectRung(2)" aria-pressed="false"><strong>2. Codebase</strong><span>Reuse repo</span></button>
+          <button class="rung-btn active" id="rung-3" onclick="selectRung(3)" aria-pressed="true"><strong>3. Stdlib</strong><span>Built-in</span></button>
+          <button class="rung-btn" id="rung-4" onclick="selectRung(4)" aria-pressed="false"><strong>4. Deps</strong><span>Installed</span></button>
+          <button class="rung-btn" id="rung-5" onclick="selectRung(5)" aria-pressed="false"><strong>5. One-Line</strong><span>Clear 1-liner</span></button>
+          <button class="rung-btn" id="rung-6" onclick="selectRung(6)" aria-pressed="false"><strong>6. Min Code</strong><span>Diff + test</span></button>
+        </div>
+        <div id="ladderSimOutput" class="rung-detail" aria-live="polite">
+          <strong>Rung 3 — Standard Library or Native Platform:</strong> Before writing custom code or installing npm/pip packages, check what the language or browser already gives you (e.g., HTML5 <code>&lt;dialog&gt;</code>, <code>&lt;input type="date"&gt;</code>, or <code>structuredClone()</code>).
+        </div>
+
+        <!-- Inline SVG 6-Rung Flowchart -->
+        <div class="svg-box">
+          <svg viewBox="0 0 920 130" xmlns="http://www.w3.org/2000/svg" aria-label="6-rung Ladder of Laziness flowchart">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+            </defs>
+            <rect x="8" y="20" width="132" height="86" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="74" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">1. YAGNI</text>
+            <text x="74" y="68" text-anchor="middle" font-size="11" fill="#334155">Does it even</text>
+            <text x="74" y="83" text-anchor="middle" font-size="11" fill="#334155">need to exist?</text>
+            <line x1="140" y1="63" x2="158" y2="63" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="162" y="20" width="132" height="86" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="228" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">2. Codebase</text>
+            <text x="228" y="68" text-anchor="middle" font-size="11" fill="#334155">Already in this</text>
+            <text x="228" y="83" text-anchor="middle" font-size="11" fill="#334155">repo? Reuse it.</text>
+            <line x1="294" y1="63" x2="312" y2="63" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="316" y="20" width="132" height="86" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <text x="382" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">3. Stdlib / Native</text>
+            <text x="382" y="68" text-anchor="middle" font-size="11" fill="#14532d">Built into language</text>
+            <text x="382" y="83" text-anchor="middle" font-size="11" fill="#14532d">or browser?</text>
+            <line x1="448" y1="63" x2="466" y2="63" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="470" y="20" width="132" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="536" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">4. Installed Dep</text>
+            <text x="536" y="68" text-anchor="middle" font-size="11" fill="#334155">Already in</text>
+            <text x="536" y="83" text-anchor="middle" font-size="11" fill="#334155">package.json?</text>
+            <line x1="602" y1="63" x2="620" y2="63" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="624" y="20" width="132" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="690" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">5. One-Liner</text>
+            <text x="690" y="68" text-anchor="middle" font-size="11" fill="#334155">Clear at a</text>
+            <text x="690" y="83" text-anchor="middle" font-size="11" fill="#334155">single glance?</text>
+            <line x1="756" y1="63" x2="774" y2="63" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="778" y="20" width="134" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="845" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">6. Min Code</text>
+            <text x="845" y="68" text-anchor="middle" font-size="11" fill="#334155">Smallest diff</text>
+            <text x="845" y="83" text-anchor="middle" font-size="11" fill="#334155">+ 1 small test.</text>
+          </svg>
+        </div>
+
+        <div class="safety-box">
+          <strong>What Ponytail NEVER Cuts ("Lazy, Not Negligent")</strong>
+          <span>Writing less code does NOT mean cutting corners on safety. These are strictly protected:</span>
+          <div class="safety-pills">
+            <span class="pill">Trust-Boundary Input Validation</span>
+            <span class="pill">Data-Loss Error Handling</span>
+            <span class="pill">Security &amp; Auth Checks</span>
+            <span class="pill">Accessibility (ARIA / Keyboard)</span>
+            <span class="pill">1 Small Test for Risky Logic</span>
+            <span class="pill">Anything You Explicitly Asked For</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Decision Flowchart -->
+      <section id="decision-tree" class="section" aria-labelledby="h-decision">
+        <div class="section-kicker">Section 3 &bull; Decision Flowchart</div>
+        <h2 id="h-decision">Should I Use Ponytail on This Task?</h2>
+        <p class="lead">
+          Use this quick decision tree before typing <code>/ponytail</code> in Antigravity.
+        </p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 880 265" xmlns="http://www.w3.org/2000/svg" aria-label="Decision flowchart for when to use Ponytail">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+            </defs>
+
+            <rect x="20" y="95" width="170" height="60" rx="10" fill="#0f172a"/>
+            <text x="105" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">New Task in</text>
+            <text x="105" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#38bdf8">Antigravity</text>
+
+            <line x1="190" y1="115" x2="255" y2="65" stroke="#64748b" stroke-width="2" marker-end="url(#arr2)"/>
+            <text x="208" y="78" font-size="11" font-weight="700" fill="#0284c7">Coding</text>
+
+            <line x1="190" y1="138" x2="255" y2="195" stroke="#64748b" stroke-width="2" marker-end="url(#arr2)"/>
+            <text x="202" y="185" font-size="11" font-weight="700" fill="#d97706">Non-Coding</text>
+
+            <rect x="260" y="168" width="265" height="62" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="392" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Skip Ponytail</text>
+            <text x="392" y="213" text-anchor="middle" font-size="11" fill="#78350f">Docs, reports &amp; research need full detail.</text>
+
+            <rect x="260" y="34" width="210" height="62" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text x="365" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">What kind of coding task?</text>
+            <text x="365" y="79" text-anchor="middle" font-size="11" fill="#0c4a6e">Pick the right mode or command</text>
+
+            <line x1="470" y1="45" x2="545" y2="28" stroke="#64748b" stroke-width="2" marker-end="url(#arr2)"/>
+            <rect x="550" y="6" width="310" height="46" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+            <text x="564" y="26" font-size="12" font-weight="700" fill="#166534">/ponytail (full)</text>
+            <text x="564" y="42" font-size="11" fill="#14532d">Features, bugfixes, UI components (default)</text>
+
+            <line x1="470" y1="65" x2="545" y2="82" stroke="#64748b" stroke-width="2" marker-end="url(#arr2)"/>
+            <rect x="550" y="60" width="310" height="46" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="564" y="80" font-size="12" font-weight="700" fill="#0369a1">/ponytail lite</text>
+            <text x="564" y="96" font-size="11" fill="#334155">Build exact spec + suggest simpler option</text>
+
+            <line x1="470" y1="82" x2="545" y2="136" stroke="#64748b" stroke-width="2" marker-end="url(#arr2)"/>
+            <rect x="550" y="114" width="310" height="46" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="564" y="134" font-size="12" font-weight="700" fill="#6d28d9">/ponytail ultra</text>
+            <text x="564" y="150" font-size="11" fill="#4c1d95">Cleanup bloated code; push back on extra scope</text>
+
+            <line x1="470" y1="92" x2="545" y2="195" stroke="#64748b" stroke-width="2" marker-end="url(#arr2)"/>
+            <rect x="550" y="170" width="310" height="54" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+            <text x="564" y="191" font-size="12" font-weight="700" fill="#0f172a">/ponytail-review  or  /ponytail-audit</text>
+            <text x="564" y="209" font-size="11" fill="#475569">Before merging PRs or auditing an inherited repo</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Section 4: Honest Benchmark Graphs -->
+      <section id="benchmarks" class="section" aria-labelledby="h-benchmarks">
+        <div class="section-kicker">Section 4 &bull; Measured Data</div>
+        <h2 id="h-benchmarks">Honest Benchmark Graphs: Official vs. Independent</h2>
+        <p class="lead">
+          The Ponytail repo publishes an internal benchmark (39 tasks &times; 5 runs on Opus 5.5). Independent tests (JetBrains 80-task study &amp; developer reviews) confirm the direction—but show more modest everyday savings because reading files still uses tokens.
+        </p>
+
+        <div class="grid-2">
+          <div class="svg-box" style="margin:0;">
+            <svg class="chart-svg" viewBox="0 0 430 250" xmlns="http://www.w3.org/2000/svg" aria-label="Efficiency bar chart comparing no skill, official Ponytail benchmark, and independent range">
+              <text x="10" y="20" font-size="13" font-weight="700" fill="#0f172a">A. Resource Usage (% of No-Skill, Lower = Better)</text>
+
+              <rect x="10" y="34" width="10" height="10" rx="2" fill="#94a3b8"/>
+              <text x="25" y="43" font-size="10.5" fill="#475569">No Skill (100%)</text>
+              <rect x="120" y="34" width="10" height="10" rx="2" fill="#0284c7"/>
+              <text x="135" y="43" font-size="10.5" fill="#475569">Official Ponytail</text>
+              <rect x="240" y="34" width="10" height="10" rx="2" fill="#16a34a"/>
+              <text x="255" y="43" font-size="10.5" fill="#475569">Independent Typical</text>
+
+              <text x="10" y="74" font-size="11.5" font-weight="700" fill="#1e293b">Lines of Code</text>
+              <rect x="120" y="62" width="240" height="10" rx="3" fill="#cbd5e1"/>
+              <rect x="120" y="75" width="113" height="10" rx="3" fill="#0284c7"/>
+              <text x="239" y="84" font-size="10.5" font-weight="700" fill="#0284c7">47% (-53%)</text>
+              <rect x="120" y="88" width="194" height="10" rx="3" fill="#16a34a"/>
+              <text x="320" y="97" font-size="10.5" font-weight="700" fill="#16a34a">77–85%</text>
+
+              <text x="10" y="124" font-size="11.5" font-weight="700" fill="#1e293b">Output Tokens</text>
+              <rect x="120" y="112" width="240" height="10" rx="3" fill="#cbd5e1"/>
+              <rect x="120" y="125" width="132" height="10" rx="3" fill="#0284c7"/>
+              <text x="258" y="134" font-size="10.5" font-weight="700" fill="#0284c7">55% (-45%)</text>
+
+              <text x="10" y="168" font-size="11.5" font-weight="700" fill="#1e293b">Session Cost</text>
+              <rect x="120" y="156" width="240" height="10" rx="3" fill="#cbd5e1"/>
+              <rect x="120" y="169" width="178" height="10" rx="3" fill="#0284c7"/>
+              <text x="304" y="178" font-size="10.5" font-weight="700" fill="#0284c7">74% (-26%)</text>
+              <rect x="120" y="182" width="225" height="10" rx="3" fill="#16a34a"/>
+              <text x="350" y="191" font-size="10.5" font-weight="700" fill="#16a34a">~94% (-6%)</text>
+
+              <text x="10" y="218" font-size="11.5" font-weight="700" fill="#1e293b">Task Time</text>
+              <rect x="120" y="206" width="240" height="10" rx="3" fill="#cbd5e1"/>
+              <rect x="120" y="219" width="142" height="10" rx="3" fill="#0284c7"/>
+              <text x="268" y="228" font-size="10.5" font-weight="700" fill="#0284c7">59% (-41%)</text>
+            </svg>
+          </div>
+
+          <div class="svg-box" style="margin:0;">
+            <svg class="chart-svg" viewBox="0 0 430 250" xmlns="http://www.w3.org/2000/svg" aria-label="Quality and test coverage comparison bar chart">
+              <text x="10" y="20" font-size="13" font-weight="700" fill="#0f172a">B. Safety &amp; Test Quality (Higher = Better)</text>
+
+              <rect x="10" y="34" width="10" height="10" rx="2" fill="#94a3b8"/>
+              <text x="25" y="43" font-size="10.5" fill="#475569">No Skill Baseline</text>
+              <rect x="150" y="34" width="10" height="10" rx="2" fill="#7c3aed"/>
+              <text x="165" y="43" font-size="10.5" fill="#475569">With Ponytail</text>
+
+              <text x="10" y="76" font-size="11.5" font-weight="700" fill="#1e293b">Risky Logic Shipped With a Test</text>
+              <rect x="10" y="86" width="231" height="14" rx="4" fill="#cbd5e1"/>
+              <text x="248" y="97" font-size="11" font-weight="700" fill="#475569">68%</text>
+              <rect x="10" y="104" width="333" height="14" rx="4" fill="#7c3aed"/>
+              <text x="350" y="115" font-size="11" font-weight="700" fill="#7c3aed">98%</text>
+
+              <text x="10" y="146" font-size="11.5" font-weight="700" fill="#1e293b">Injected Bugs Caught by Agent Tests</text>
+              <rect x="10" y="156" width="156" height="14" rx="4" fill="#cbd5e1"/>
+              <text x="173" y="167" font-size="11" font-weight="700" fill="#475569">46%</text>
+              <rect x="10" y="174" width="224" height="14" rx="4" fill="#7c3aed"/>
+              <text x="241" y="185" font-size="11" font-weight="700" fill="#7c3aed">66%</text>
+
+              <text x="10" y="216" font-size="11.5" font-weight="700" fill="#1e293b">Security Checks Passed (6 Tasks &times; 5 Runs)</text>
+              <rect x="10" y="226" width="340" height="14" rx="4" fill="#16a34a"/>
+              <text x="357" y="237" font-size="11" font-weight="700" fill="#16a34a">30/30</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: 3 Real-Case Examples -->
+      <section id="real-cases" class="section" aria-labelledby="h-cases">
+        <div class="section-kicker">Section 5 &bull; Real-World Examples</div>
+        <h2 id="h-cases">3 Real-Case Examples (In Plain English)</h2>
+        <p class="lead">
+          Here is what actually happens when you give an AI agent a normal everyday coding request—with and without Ponytail.
+        </p>
+
+        <!-- Animated GIF 2 -->
+        <div class="gif-frame">
+          <img src="assets/guide/before-after-diff.gif" alt="Animated side-by-side comparison of Standard Agent vs Ponytail code output">
+          <div class="gif-caption">Animation: Side-by-side diff comparing a Standard Agent against Ponytail on Modal UI &amp; FastAPI Rate Limiting.</div>
+        </div>
+
+        <!-- Case 1 -->
+        <div class="case-card">
+          <div class="case-header">
+            <strong>Case 1: "Add a delete confirmation modal dialog"</strong>
+            <span class="delta-badge">35 lines + 1 npm package &rarr; 8 lines + 0 packages</span>
+          </div>
+          <div class="case-cols">
+            <div class="case-col bad">
+              <div class="col-label red"><span>Without Ponytail</span><span>35+ lines + Radix UI</span></div>
+              <p>Installs a third-party library and writes nested Portal, Overlay, Trigger, and Content wrappers.</p>
+              <pre>npm install @radix-ui/react-dialog
+&lt;Dialog.Root&gt;
+  &lt;Dialog.Portal&gt;
+    &lt;Dialog.Overlay /&gt;
+    &lt;Dialog.Content&gt;...&lt;/Dialog.Content&gt;
+  &lt;/Dialog.Portal&gt;
+&lt;/Dialog.Root&gt;</pre>
+            </div>
+            <div class="case-col good">
+              <div class="col-label green">
+                <span>With Ponytail &bull; 8 lines</span>
+                <button class="copy-btn" onclick="copyCodeFrom(this, 'code-case-1')">Copy</button>
+              </div>
+              <p>Uses the browser's native <code>&lt;dialog&gt;</code>—which already traps focus, closes on Escape, and dims the background.</p>
+              <pre id="code-case-1">&lt;dialog id="confirm-delete"&gt;
+  &lt;p&gt;This action cannot be undone.&lt;/p&gt;
+  &lt;button onclick="this.closest('dialog').close()"&gt;Cancel&lt;/button&gt;
+  &lt;button onclick="doDelete()"&gt;Delete&lt;/button&gt;
+&lt;/dialog&gt;
+&lt;!-- Open with: confirmDelete.showModal() --&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case 2 -->
+        <div class="case-card">
+          <div class="case-header">
+            <strong>Case 2: "Add rate limiting to my FastAPI endpoint"</strong>
+            <span class="delta-badge">128 lines &rarr; 10 lines (&minus;92%)</span>
+          </div>
+          <div class="case-cols">
+            <div class="case-col bad">
+              <div class="col-label red"><span>Without Ponytail</span><span>128 lines speculative</span></div>
+              <p>Invents 5 competing architectures at once: custom sliding-window middleware, Redis clusters, and multi-tier exception tables you didn't ask for.</p>
+              <pre># Outputs 5 separate implementations:
+# 1. slowapi  2. limits  3. custom middleware
+# 4. per-user auth  5. Redis cluster setup</pre>
+            </div>
+            <div class="case-col good">
+              <div class="col-label green">
+                <span>With Ponytail &bull; 10 lines</span>
+                <button class="copy-btn" onclick="copyCodeFrom(this, 'code-case-2')">Copy</button>
+              </div>
+              <p>Uses <code>slowapi</code> in 10 lines and leaves a clear <code>shortcut:</code> note telling you exactly when to upgrade to Redis.</p>
+              <pre id="code-case-2">@app.get("/api/data")
+@limiter.limit("10/minute")
+async def get_data(request: Request):
+    return {"status": "ok"}
+# shortcut: in-memory; swap to Redis if multi-worker</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case 3 -->
+        <div class="case-card">
+          <div class="case-header">
+            <strong>Case 3: "Deep clone this JavaScript object"</strong>
+            <span class="delta-badge">1 dependency (or fragile hack) &rarr; 1 built-in line</span>
+          </div>
+          <div class="case-cols">
+            <div class="case-col bad">
+              <div class="col-label red"><span>Without Ponytail</span><span>lodash or JSON hack</span></div>
+              <p>Either installs all of <code>lodash</code> for one function, or uses <code>JSON.parse(JSON.stringify())</code> which silently destroys Dates, Maps, and Sets.</p>
+              <pre>npm install lodash
+import { cloneDeep } from "lodash";
+const copy = cloneDeep(original);</pre>
+            </div>
+            <div class="case-col good">
+              <div class="col-label green">
+                <span>With Ponytail &bull; 1 line</span>
+                <button class="copy-btn" onclick="copyCodeFrom(this, 'code-case-3')">Copy</button>
+              </div>
+              <p>Uses JavaScript's native <code>structuredClone()</code>—built into every modern browser and Node 17+, and preserves Dates, Maps, Sets, and circular refs.</p>
+              <pre id="code-case-3">const copy = structuredClone(original);</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Interactive Mode Simulator & Commands -->
+      <section id="commands" class="section" aria-labelledby="h-commands">
+        <div class="section-kicker">Section 6 &bull; Antigravity Usage &amp; Commands</div>
+        <h2 id="h-commands">Interactive Mode Simulator &amp; 7 Slash Commands</h2>
+        <p class="lead">
+          In Antigravity, Ponytail is installed globally as <strong>on-demand skills</strong>. Click the modes below to see how Ponytail changes its behavior on the exact same prompt: <em>"Add a user export feature with CSV, Excel, PDF, and email scheduling."</em>
+        </p>
+
+        <div class="mode-bar">
+          <div>
+            <strong>Try Intensity Level:</strong>
+            <span style="font-size:12px; color:var(--subtle); margin-left:6px;">Switch with <code>/ponytail lite|full|ultra</code></span>
+          </div>
+          <div class="mode-buttons" role="group" aria-label="Ponytail intensity mode selector">
+            <button class="mode-btn" id="btn-lite" onclick="setMode('lite')" aria-pressed="false">Lite</button>
+            <button class="mode-btn active" id="btn-full" onclick="setMode('full')" aria-pressed="true">Full (Default)</button>
+            <button class="mode-btn" id="btn-ultra" onclick="setMode('ultra')" aria-pressed="false">Ultra</button>
+          </div>
+        </div>
+        <div id="simOutput" class="sim-output" aria-live="polite">
+          <strong>Full Mode (Default):</strong> Builds the core CSV export using the language's built-in <code>csv</code> writer + 1 unit test. Skips unasked Excel/PDF/email engines unless you insist, and ends with: <em>"Skipped: Excel/PDF/scheduling. Risk: large exports load into memory; stream if &gt;50k rows."</em>
+        </div>
+
+        <!-- Animated GIF 3 -->
+        <div class="gif-frame">
+          <img src="assets/guide/antigravity-workflow.gif" alt="Animated Antigravity daily workflow showing coding vs non-coding task isolation">
+          <div class="gif-caption">Animation: Ponytail runs only when you invoke it on coding tasks—leaving docs, reports, and planning untouched.</div>
+        </div>
+
+        <h3>All 7 Antigravity Slash Commands (Tap to Copy)</h3>
+        <div class="cmd-grid">
+          <div class="cmd-card">
+            <div class="cmd-top">
+              <span class="cmd-name">/ponytail [lite|full|ultra|off]</span>
+              <button class="copy-btn" onclick="copyCmd(this, '/ponytail')">Copy</button>
+            </div>
+            <p class="cmd-desc">Turns on lazy senior dev mode for the current conversation, or switches intensity level.</p>
+            <div class="cmd-when">Use when: Starting a feature, bugfix, or refactor.</div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-top">
+              <span class="cmd-name">/ponytail-review</span>
+              <button class="copy-btn" onclick="copyCmd(this, '/ponytail-review')">Copy</button>
+            </div>
+            <p class="cmd-desc">Reviews your diff + connected callers for bugs, security holes, scale races, missing tests, and bloat.</p>
+            <div class="cmd-when">Use when: Before committing or opening a Pull Request.</div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-top">
+              <span class="cmd-name">/ponytail-audit</span>
+              <button class="copy-btn" onclick="copyCmd(this, '/ponytail-audit')">Copy</button>
+            </div>
+            <p class="cmd-desc">Scans the whole repository and ranks up to 20 findings (Must Fix, Should Fix, Nice to Have). Changes nothing.</p>
+            <div class="cmd-when">Use when: Onboarding to an unfamiliar or messy repo.</div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-top">
+              <span class="cmd-name">/ponytail-debt</span>
+              <button class="copy-btn" onclick="copyCmd(this, '/ponytail-debt')">Copy</button>
+            </div>
+            <p class="cmd-desc">Collects every <code>shortcut:</code> comment into a single debt ledger and flags ones missing an upgrade trigger.</p>
+            <div class="cmd-when">Use when: Sprint planning or cleaning up deferred shortcuts.</div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-top">
+              <span class="cmd-name">/ponytail-gain</span>
+              <button class="copy-btn" onclick="copyCmd(this, '/ponytail-gain')">Copy</button>
+            </div>
+            <p class="cmd-desc">Displays Ponytail's published benchmark scoreboard (never invents fake per-repo savings).</p>
+            <div class="cmd-when">Use when: Checking measured benchmark figures.</div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-top">
+              <span class="cmd-name">/ponytail-help</span>
+              <button class="copy-btn" onclick="copyCmd(this, '/ponytail-help')">Copy</button>
+            </div>
+            <p class="cmd-desc">Prints a quick one-shot reference of Ponytail's levels and commands.</p>
+            <div class="cmd-when">Use when: You forget a command or level name.</div>
+          </div>
+
+          <div class="cmd-card" style="grid-column: 1 / -1;">
+            <div class="cmd-top">
+              <span class="cmd-name">/ponytail-task-to-pr</span>
+              <button class="copy-btn" onclick="copyCmd(this, '/ponytail-task-to-pr')">Copy</button>
+            </div>
+            <p class="cmd-desc">End-to-end GitHub workflow: creates a worktree &amp; branch, implements + tests, opens a PR, and runs fresh <code>ponytail-review</code> rounds until clean.</p>
+            <div class="cmd-when">Use when: You want a ticket or task taken all the way to a reviewed GitHub PR.</div>
+          </div>
+        </div>
+
+        <h3>How <code>/ponytail-task-to-pr</code> Works</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 880 110" xmlns="http://www.w3.org/2000/svg" aria-label="Ponytail Task to PR workflow loop">
+            <defs>
+              <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+            </defs>
+            <rect x="10" y="22" width="145" height="62" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="82" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. Worktree</text>
+            <text x="82" y="66" text-anchor="middle" font-size="10.5" fill="#475569">Clean branch</text>
+            <line x1="155" y1="53" x2="180" y2="53" stroke="#64748b" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="184" y="22" width="145" height="62" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="256" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">2. Code &amp; Test</text>
+            <text x="256" y="66" text-anchor="middle" font-size="10.5" fill="#475569">Run linters &amp; tests</text>
+            <line x1="329" y1="53" x2="354" y2="53" stroke="#64748b" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="358" y="22" width="145" height="62" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="430" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3. Open PR</text>
+            <text x="430" y="66" text-anchor="middle" font-size="10.5" fill="#475569">Push via gh CLI</text>
+            <line x1="503" y1="53" x2="528" y2="53" stroke="#64748b" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="532" y="22" width="165" height="62" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+            <text x="614" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9">4. Fresh Review Loop</text>
+            <text x="614" y="66" text-anchor="middle" font-size="10.5" fill="#4c1d95">Fix until 0 findings</text>
+            <line x1="697" y1="53" x2="722" y2="53" stroke="#64748b" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <rect x="726" y="22" width="142" height="62" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <text x="797" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">5. Ready to Merge</text>
+            <text x="797" y="66" text-anchor="middle" font-size="10.5" fill="#14532d">You approve &amp; merge</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Section 7: Pitfalls & Best Practices -->
+      <section id="pitfalls" class="section" aria-labelledby="h-pitfalls">
+        <div class="section-kicker">Section 7 &bull; Lessons From Real Users</div>
+        <h2 id="h-pitfalls">Common Pitfalls &amp; Best Practices</h2>
+        <div class="grid-2">
+          <div class="kpi-card">
+            <div class="label" style="color:var(--red);">1. Watch out for "Native Widget" Limits</div>
+            <div class="desc" style="font-size:13px;">
+              Browser built-ins like <code>&lt;input type="date"&gt;</code> are great for internal tools, but if you need custom brand styling or strict mobile UX, say so in your prompt—Ponytail will respect explicit requirements.
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="label" style="color:var(--amber);">2. Be Clear on Ambiguous Bugs</div>
+            <div class="desc" style="font-size:13px;">
+              Because Ponytail aims for the smallest diff, vague bug reports can lead to overly narrow patches. Name the expected behavior and edge cases clearly.
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="label" style="color:var(--blue);">3. Invoke Per Conversation in Antigravity</div>
+            <div class="desc" style="font-size:13px;">
+              Antigravity does not persist <code>/ponytail lite|full|ultra</code> across sessions. Invoke <code>/ponytail</code> when starting a coding chat—this keeps non-coding chats clean.
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="label" style="color:var(--green);">4. Harvest <code>shortcut:</code> Tags Regularly</div>
+            <div class="desc" style="font-size:13px;">
+              Run <code>/ponytail-debt</code> before major releases so temporary shortcuts (like in-memory caches or rate limiters) get upgraded on schedule.
+            </div>
+          </div>
+        </div>
+
+        <div class="warn-box">
+          <strong>Remember:</strong> Ponytail is a coding discipline tool. If you are writing documentation, business plans, or creative reports, do not invoke <code>/ponytail</code>—let Antigravity's normal formatting and documentation skills work freely.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    var rungCopy = {
+      1: '<strong>Rung 1 — YAGNI (Does it need to exist?):</strong> Skip speculative options, config flags, and features nobody asked for. A vague request gets the smallest core version that works.',
+      2: '<strong>Rung 2 — Already in this codebase?:</strong> Search for existing helpers, UI components, and services before writing anything new. Reuse beats duplication.',
+      3: '<strong>Rung 3 — Standard Library or Native Platform:</strong> Before writing custom code or installing npm/pip packages, check what the language or browser already gives you (e.g., HTML5 <code>&lt;dialog&gt;</code>, <code>&lt;input type="date"&gt;</code>, or <code>structuredClone()</code>).',
+      4: '<strong>Rung 4 — Installed Dependency:</strong> Use packages already in <code>package.json</code> or <code>requirements.txt</code>. Never add a brand-new dependency just to save a few lines.',
+      5: '<strong>Rung 5 — Clean One-Liner:</strong> If a single line is obvious at a glance without mental decoding, write that one line.',
+      6: '<strong>Rung 6 — Minimum Code + 1 Small Test:</strong> Write the smallest complete diff—and if it has branching, loops, parsing, money, or security logic, leave one small test behind.'
+    };
+
+    function selectRung(n) {
+      for (var i = 1; i <= 6; i++) {
+        var btn = document.getElementById('rung-' + i);
+        if (!btn) continue;
+        var active = i === n;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+      var out = document.getElementById('ladderSimOutput');
+      if (out) out.innerHTML = rungCopy[n];
+    }
+
+    var modeCopy = {
+      lite: {
+        border: '#d97706',
+        html: '<strong>Lite Mode:</strong> Builds the full CSV, Excel, PDF, and email scheduling you asked for—then adds one short line at the end: <em>"Smaller option: start with built-in CSV export only (~15 lines) and add Excel/PDF later if users ask."</em>'
+      },
+      full: {
+        border: '#0284c7',
+        html: '<strong>Full Mode (Default):</strong> Builds the core CSV export using the language\'s built-in <code>csv</code> writer + 1 unit test. Skips unasked Excel/PDF/email engines unless you insist, and ends with: <em>"Skipped: Excel/PDF/scheduling. Risk: large exports load into memory; stream if &gt;50k rows."</em>'
+      },
+      ultra: {
+        border: '#7c3aed',
+        html: '<strong>Ultra Mode:</strong> Pushes back <em>before writing code</em>: <em>"Do you actually need 4 export formats and a scheduler on day one? Let\'s ship a single CSV download endpoint first and measure usage."</em>'
+      }
+    };
+
+    function setMode(mode) {
+      ['lite', 'full', 'ultra'].forEach(function (m) {
+        var btn = document.getElementById('btn-' + m);
+        if (!btn) return;
+        var active = m === mode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      var box = document.getElementById('simOutput');
+      if (box) {
+        box.style.borderLeftColor = modeCopy[mode].border;
+        box.innerHTML = modeCopy[mode].html;
+      }
+    }
+
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1600);
+    }
+
+    function copyCmd(btn, text) {
+      function markCopied() {
+        var orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        showToast('Copied: ' + (text.length > 36 ? text.slice(0, 36) + '...' : text));
+        setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1200);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied, function () {
+          fallbackCopy(text);
+          markCopied();
+        });
+      } else {
+        fallbackCopy(text);
+        markCopied();
+      }
+    }
+
+    function copyCodeFrom(btn, elementId) {
+      var el = document.getElementById(elementId);
+      if (el) copyCmd(btn, el.textContent);
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      var isDark = theme === 'dark';
+      ['themeToggle', 'mobileThemeToggle'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn) {
+          btn.textContent = isDark ? 'Light' : 'Dark';
+          btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        }
+      });
+    }
+
+    function toggleTheme() {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('ponytail-guide-theme', next); } catch (e) {}
+    }
+
+    function toggleMobileNav() {
+      var nav = document.getElementById('sidebarNav');
+      var btn = document.getElementById('menuToggle');
+      if (!nav || !btn) return;
+      var open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? 'Close' : 'Menu';
+    }
+
+    function closeMobileNav() {
+      var nav = document.getElementById('sidebarNav');
+      var btn = document.getElementById('menuToggle');
+      if (nav && nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        if (btn) {
+          btn.setAttribute('aria-expanded', 'false');
+          btn.textContent = 'Menu';
+        }
+      }
+    }
+
+    (function syncThemeButtons() {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    })();
+
+    (function initScrollSpy() {
+      var bar = document.getElementById('progressBar');
+      var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+      function updateOnScroll() {
+        var doc = document.documentElement;
+        var scrollTop = window.pageYOffset || doc.scrollTop || 0;
+        var maxScroll = (doc.scrollHeight || 1) - (doc.clientHeight || 1);
+        if (bar && maxScroll > 0) {
+          bar.style.width = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) + '%';
+        }
+
+        var activeId = sections.length ? sections[0].id : '';
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].getBoundingClientRect().top <= 140) {
+            activeId = sections[i].id;
+          }
+        }
+        links.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
+        });
+      }
+
+      window.addEventListener('scroll', updateOnScroll, { passive: true });
+      updateOnScroll();
+    })();
+  </script>
+</body>
+</html>
